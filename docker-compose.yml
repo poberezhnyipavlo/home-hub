@@ -1,0 +1,54 @@
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: hub
+      POSTGRES_DB: hub
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./.data/db:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hub -d hub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./.data/mqtt:/mosquitto/data
+
+  hub:
+    build: .
+    environment: &hub-env
+      HUB_DB_URL: postgresql://hub:hub@db:5432/hub
+      HUB_MQTT_URL: tcp://mqtt:1883
+      HUB_MQTT_TOPIC: home/#
+    depends_on: &hub-deps
+      db:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+    restart: unless-stopped
+
+  hub-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      target: build
+    working_dir: /src
+    command: sleep infinity
+    volumes:
+      - .:/src                 # .data/build теж тут — окремий mount не потрібен
+    environment: *hub-env
+    depends_on: *hub-deps
+    cap_add:
+      - SYS_PTRACE             # для gdb
+    security_opt:
+      - seccomp=unconfined
