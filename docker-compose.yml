@@ -30,6 +30,7 @@ services:
       HUB_DB_URL: postgresql://hub:hub@db:5432/hub
       HUB_MQTT_URL: tcp://mqtt:1883
       HUB_MQTT_TOPIC: home/#
+      HUB_MQTT_POLL_TIMEOUT_MS: 200
     depends_on: &hub-deps
       db:
         condition: service_healthy
@@ -41,7 +42,7 @@ services:
     profiles: ["dev"]
     build:
       context: .
-      target: build
+      target: dev
     working_dir: /src
     command: sleep infinity
     volumes:

@@ -22,6 +22,9 @@ find_package(nlohmann_json REQUIRED)
 
 add_executable(hub
         src/main.cpp
+        src/MQTT/MqttClient.cpp
+        src/MQTT/MqttClient.h
+        src/config/Config.h
 )
 
 target_compile_options(hub PRIVATE -Wall -Wextra -Wpedantic)
