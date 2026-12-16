@@ -22,7 +22,7 @@ logs: ## логи хабу
 # ---- розробка ----
 
 dev-up: ## db + mqtt + контейнер для розробки
-	$(DC) --profile dev up -d db mqtt hub-dev
+	$(DC) --profile dev up -d db mqtt --build hub-dev
 
 $(BUILD_DIR)/build.ninja:
 	$(DEV) cmake -S . -B $(BUILD_DIR) -G Ninja -DCMAKE_BUILD_TYPE=Debug
