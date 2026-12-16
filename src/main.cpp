@@ -7,7 +7,7 @@
 #include <string>
 #include <thread>
 
-#include "MQTT/MqttClient.h"
+#include "messaging//MqttClient.h"
 #include "config/Config.h"
 
 namespace {

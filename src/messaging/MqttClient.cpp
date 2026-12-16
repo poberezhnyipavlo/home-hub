@@ -21,7 +21,7 @@ void MqttClient::run(const std::stop_token& token) {
 
     while (!token.stop_requested()) {
         try {
-            std::cout << "Connecting to MQTT server...\n";
+            std::cout << "Connecting to messaging server...\n";
             client.connect(connect_options)->wait();
 
             client.subscribe(topic_, 1)->wait();
@@ -41,7 +41,7 @@ void MqttClient::run(const std::stop_token& token) {
                 }
             }
         } catch (const mqtt::exception& e) {
-            std::cerr << "MQTT error: " << e.what() << '\n';
+            std::cerr << "messaging error: " << e.what() << '\n';
             sleepFor(token);
         }
     }
